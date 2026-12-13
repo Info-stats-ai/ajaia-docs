@@ -1,0 +1,2 @@
+# Import fixtures must keep their exact bytes (one tests CRLF handling, one is a .docx).
+tests/fixtures/** -text

@@ -1,0 +1,76 @@
+name: Deploy
+
+# Every merge to main goes through the same deterministic pipeline as `npm run release` locally:
+# gates → candidate deploy (domain untouched) → promote → production probe → auto-rollback.
+# Required repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+# Optional: VERCEL_AUTOMATION_BYPASS_SECRET (enables probing the candidate before promotion).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two production releases at once, and never cancel one halfway.
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run gate:latency
+      - run: npm run build
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: Check deploy credentials
+        id: credentials
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::notice::VERCEL_TOKEN secret is not set, so the release is skipped. Add it under Settings → Secrets → Actions."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.credentials.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: steps.credentials.outputs.ready == 'true'
+      - name: Link the Vercel project
+        if: steps.credentials.outputs.ready == 'true'
+        run: |
+          mkdir -p .vercel
+          printf '{"orgId":"%s","projectId":"%s"}' "${{ secrets.VERCEL_ORG_ID }}" "${{ secrets.VERCEL_PROJECT_ID }}" > .vercel/project.json
+      - name: Release (candidate → promote → probe → auto-rollback)
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          SKIP_VERIFY: '1'
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: npm run release
+      - name: Keep the release record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-record
+          path: releases.log
+          if-no-files-found: ignore

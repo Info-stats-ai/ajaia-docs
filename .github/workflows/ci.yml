@@ -1,0 +1,26 @@
+name: CI
+
+# Pre-release gate: a red run blocks the merge. Vercel deploys main separately and runs
+# migrations during its build; this workflow only proves the change is safe to ship.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tests (access matrix, conflicts, adversarial input, golden imports, save pipeline)
+        run: npm test
+      - name: Latency gate (server-side p95 budgets from PRODUCTION.md)
+        run: npm run gate:latency
+      - name: Production build
+        run: npm run build

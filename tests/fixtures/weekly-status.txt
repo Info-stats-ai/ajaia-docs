@@ -1,0 +1,6 @@
+Weekly status
+
+Shipped the sharing dialog.
+Next: version history.
+
+<b>angle brackets stay text</b> & ampersands too.
