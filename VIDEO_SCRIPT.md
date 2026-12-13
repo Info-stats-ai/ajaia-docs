@@ -41,4 +41,4 @@ Have two windows ready: a normal one and a private one, both on the live URL. Sp
 ## 4:15–4:45 · What I cut and how I used AI
 
 - Cut on purpose: real-time co-typing, comments, version history, real SSO. "Version history is next; it makes 'Keep mine' reversible."
-- AI: "Claude Code wrote most of the code. I set the production spec, made the scope and stack calls, and verified everything. The tests and the browser walkthrough caught real bugs in AI-written code, like a save firing for read-only users and Word underline being dropped. Those are in `AI_WORKFLOW.md`."
+- AI: "I used Claude Code as my coding assistant, but I worked in checkpoints: frame the problem, write the production spec, build a slice, verify it, then move on. Each checkpoint had a guardrail and a verification step. That's how I caught real bugs in generated code, like a save firing for read-only users and Word underline being dropped. They're all in `AI_WORKFLOW.md`."

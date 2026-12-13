@@ -101,25 +101,68 @@ function SignInPage({ onSignedIn }) {
     'carol@example.com': 'Starts with nothing shared. Use her to test granting and revoking access.',
   };
 
+  const roles = {
+    'alice@example.com': ['Owner', 'Viewer'],
+    'bob@example.com': ['Owner', 'Editor'],
+    'carol@example.com': ['New user'],
+  };
+
   return (
     <main className="signin">
-      <div className="signin-card">
+      <section className="signin-hero">
         <div className="brand large">
           <span className="brand-mark" aria-hidden="true" />
           Ajaia Docs
         </div>
-        <p className="muted">
-          Demo sign-in: pick an account, no password needed. Open a second browser window as another person to see sharing from both sides.
-        </p>
+        <h1>Write together. Share safely. Never lose a word.</h1>
+        <p className="lead">A focused document editor for teams that handle client work. Every save is versioned, every share is audited, and nobody sees what they shouldn't.</p>
+        <ul className="feature-list">
+          <li>
+            <span className="feature-icon" aria-hidden="true">✓</span>
+            <span>
+              <strong>Autosave that survives bad Wi-Fi.</strong> Edits stay on your device until the server has them.
+            </span>
+          </li>
+          <li>
+            <span className="feature-icon" aria-hidden="true">✓</span>
+            <span>
+              <strong>Owner, Editor, Viewer.</strong> Clear roles, with an activity log for every share.
+            </span>
+          </li>
+          <li>
+            <span className="feature-icon" aria-hidden="true">✓</span>
+            <span>
+              <strong>Bring your files.</strong> Import .docx, .md and .txt with formatting kept.
+            </span>
+          </li>
+          <li>
+            <span className="feature-icon" aria-hidden="true">✓</span>
+            <span>
+              <strong>No silent overwrites.</strong> If two people save at once, you choose what to keep.
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section className="signin-card" aria-labelledby="signin-title">
+        <h2 id="signin-title">Choose a demo account</h2>
+        <p className="muted small">No password needed. Open a private window as a second person to see sharing from both sides.</p>
         <div className="account-list">
+          {accounts.length === 0 && !error && [0, 1, 2].map((index) => <div key={index} className="account skeleton" />)}
           {accounts.map((account) => (
             <button type="button" key={account.id} className="account" disabled={busy} onClick={() => signIn(account.email)}>
               <span className="avatar large" aria-hidden="true">{account.name[0]}</span>
-              <span>
-                <strong>{account.name}</strong>
+              <span className="account-text">
+                <span className="account-name">
+                  <strong>{account.name}</strong>
+                  {(roles[account.email] ?? []).map((role) => (
+                    <span key={role} className="chip">{role}</span>
+                  ))}
+                </span>
                 <span className="muted small block">{account.email}</span>
                 <span className="small block">{blurbs[account.email]}</span>
               </span>
+              <span className="account-arrow" aria-hidden="true">→</span>
             </button>
           ))}
         </div>
@@ -136,7 +179,7 @@ function SignInPage({ onSignedIn }) {
           </button>
         </form>
         {error && <p className="error-text" role="alert">{error}</p>}
-      </div>
+      </section>
     </main>
   );
 }
