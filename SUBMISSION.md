@@ -5,7 +5,7 @@
 - **Live app:** https://ajaia-docs-gamma-umber.vercel.app  (health: https://ajaia-docs-gamma-umber.vercel.app/api/health)
 - **Walkthrough video (captioned, 3:23):** https://drive.google.com/file/d/1-ea6KZDKh4cN511NmD4S_izY0tCTwWXB/view
 - **Drive folder:** https://drive.google.com/drive/folders/1HfkgGpAoCugVza1eLaYbAIfyojHVWM_E
-- **Source:** this folder
+- **Source (public GitHub):** https://github.com/Info-stats-ai/ajaia-docs (also as `ajaia-docs-source.zip` in this folder)
 
 ## Test accounts (no password, pick one on the sign-in screen)
 

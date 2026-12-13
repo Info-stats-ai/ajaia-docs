@@ -3,6 +3,7 @@
 A small document editor for teams that share client work: write with real formatting, bring existing `.docx` / `.md` / `.txt` files in, and share with clear **Owner / Editor / Viewer** roles, without ever losing what you typed.
 
 - **Live app:** https://ajaia-docs-gamma-umber.vercel.app
+- **Code:** https://github.com/Info-stats-ai/ajaia-docs (CI, deploy and production-monitor workflows run here)
 - **Demo accounts (no password):** `alice@example.com`, `bob@example.com`, `carol@example.com`. Pick one on the sign-in screen.
 - **Walkthrough video:** see [`VIDEO_URL.txt`](VIDEO_URL.txt)
 - **Docs in this repo:** [`ARCHITECTURE.md`](ARCHITECTURE.md) (decisions and trade-offs) · [`PRODUCTION.md`](PRODUCTION.md) (latency, cost, failure and security spec) · [`RUNBOOK.md`](RUNBOOK.md) (ship, monitor, incidents, rollback) · [`AI_WORKFLOW.md`](AI_WORKFLOW.md) · [`SUBMISSION.md`](SUBMISSION.md)
@@ -11,7 +12,7 @@ A small document editor for teams that share client work: write with real format
 
 | Area | What you can do |
 |---|---|
-| Home | A personal home screen: one-click **New document**, **Import** (or drag a file anywhere onto the page), **All / My documents / Shared with me** tabs, document cards with role and sharing at a glance, `/` to jump to search, and a proper confirm dialog before deleting. |
+| Home | A clean home screen: **+ New document** and **Import file** up top (or drag a file anywhere onto the page), a pill search bar (`/` to focus), an **All / My documents / Shared with me** filter, document rows with role, sharing and last edit at a glance, and a confirm dialog before deleting. |
 | Documents | Create, rename (click the title), edit, delete (owner only). Autosaves about a second after you stop typing; the header always says *Saving… / Saved / Offline*. |
 | Formatting | Bold, italic, underline, Heading 1–3, normal text, bulleted and numbered lists, undo/redo. Standard shortcuts (⌘B, ⌘I, ⌘U, ⌘Z). |
 | Import | **Import file** on the home screen turns a `.txt`, `.md` or `.docx` (up to 4 MB) into a new document you own. Headings, lists, bold, italic, underline and links are kept. **Images and tables in Word files are not imported.** Anything else is rejected with a specific reason, and no half-made document is created. |
