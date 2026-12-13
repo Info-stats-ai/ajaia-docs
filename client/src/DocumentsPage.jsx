@@ -161,32 +161,20 @@ export default function DocumentsPage({ user }) {
               : 'Loading your documents…'}
           </p>
         </div>
+        <div className="hero-actions">
+          <button type="button" className="button ghost" onClick={() => fileInput.current?.click()} disabled={busy !== null}>
+            {busy === 'import' ? 'Importing…' : 'Import file'}
+          </button>
+          <button type="button" className="button primary" onClick={createDocument} disabled={busy !== null}>
+            {busy === 'create' ? 'Creating…' : '+ New document'}
+          </button>
+          <input ref={fileInput} type="file" accept={ACCEPTED_TYPES} hidden onChange={(event) => importFile(event.target.files?.[0])} aria-label="Import a file" />
+        </div>
       </section>
 
-      <section className="action-cards">
-        <button type="button" className="action-card primary" onClick={createDocument} disabled={busy !== null}>
-          <span className="action-icon" aria-hidden="true">＋</span>
-          <span>
-            <strong>{busy === 'create' ? 'Creating…' : 'New document'}</strong>
-            <span className="small block">Start from a blank page. It saves as you type.</span>
-          </span>
-        </button>
-        <button type="button" className="action-card" onClick={() => fileInput.current?.click()} disabled={busy !== null}>
-          <span className="action-icon" aria-hidden="true">⇪</span>
-          <span>
-            <strong>{busy === 'import' ? 'Importing…' : 'Import a file'}</strong>
-            <span className="small block">Pick or drag in a .docx, .md or .txt (up to 4 MB). Headings, lists and bold/italic/underline are kept.</span>
-          </span>
-        </button>
-        <div className="action-card tip">
-          <span className="action-icon" aria-hidden="true">✦</span>
-          <span>
-            <strong>Try sharing</strong>
-            <span className="small block">Open a document, click Share, add carol@example.com as a Viewer, then switch user to see her view.</span>
-          </span>
-        </div>
-        <input ref={fileInput} type="file" accept={ACCEPTED_TYPES} hidden onChange={(event) => importFile(event.target.files?.[0])} aria-label="Import a file" />
-      </section>
+      <p className="hint-line">
+        Drop a <strong>.docx</strong>, <strong>.md</strong> or <strong>.txt</strong> anywhere on this page to import it (headings, lists and formatting are kept) · Press <kbd>/</kbd> to search
+      </p>
 
       {error && (
         <div className="banner error" role="alert">
@@ -199,22 +187,25 @@ export default function DocumentsPage({ user }) {
 
       <SearchBox />
 
-      <div className="tabs" role="tablist" aria-label="Filter documents">
+      <div className="list-toolbar">
+        <div className="segmented" role="tablist" aria-label="Filter documents">
         {[
           ['all', 'All'],
           ['owned', 'My documents'],
           ['shared', 'Shared with me'],
         ].map(([key, label]) => (
-          <button key={key} type="button" role="tab" aria-selected={filter === key} className={`tab ${filter === key ? 'active' : ''}`} onClick={() => setFilter(key)}>
+          <button key={key} type="button" role="tab" aria-selected={filter === key} className={`segment ${filter === key ? 'active' : ''}`} onClick={() => setFilter(key)}>
             {label} {counts && <span className="count">{counts[key]}</span>}
           </button>
         ))}
+        </div>
+        <span className="muted small">Sorted by last edit</span>
       </div>
 
       {documents === null && !error && (
-        <div className="doc-grid" aria-busy="true">
+        <div className="doc-rows" aria-busy="true">
           {[0, 1, 2].map((index) => (
-            <div key={index} className="doc-card skeleton" />
+            <div key={index} className="doc-row skeleton" />
           ))}
         </div>
       )}
@@ -229,39 +220,39 @@ export default function DocumentsPage({ user }) {
           </p>
           {filter !== 'shared' && (
             <button type="button" className="button primary" onClick={createDocument}>
-              New document
+              + New document
             </button>
           )}
         </div>
       )}
 
       {documents && visible.length > 0 && (
-        <ul className="doc-grid">
+        <ul className="doc-rows">
           {visible.map((document) => (
-            <li key={document.id} className="doc-card">
-              <Link to={`/d/${document.id}`} className="doc-card-link" aria-label={`Open ${document.title}`}>
+            <li key={document.id} className="doc-row">
+              <Link to={`/d/${document.id}`} className="doc-row-link" aria-label={`Open ${document.title}`}>
                 <span className="doc-tile" style={{ background: tileColor(document.title) }} aria-hidden="true">
                   {document.title.trim().charAt(0).toUpperCase() || 'D'}
                 </span>
-                <span className="doc-card-body">
-                  <span className="doc-card-title">{document.title}</span>
-                  <span className="doc-card-meta small muted">
-                    {document.mine ? (document.shareCount > 0 ? `Shared with ${document.shareCount}` : 'Private') : `From ${document.owner.name}`}
-                  </span>
-                  <span className="doc-card-meta small muted">
-                    Edited {timeAgo(document.updatedAt)}
-                    {document.updatedBy ? ` by ${document.updatedBy}` : ''}
+                <span className="doc-row-main">
+                  <span className="doc-row-title">{document.title}</span>
+                  <span className="doc-row-sub">
+                    {document.mine ? (document.shareCount > 0 ? `Shared with ${document.shareCount}` : 'Only you') : `Shared by ${document.owner.name}`}
                   </span>
                 </span>
-              </Link>
-              <div className="doc-card-footer">
+                <span className="doc-row-updated">
+                  {timeAgo(document.updatedAt)}
+                  {document.updatedBy ? <span className="muted"> · {document.updatedBy.split(' ')[0]}</span> : null}
+                </span>
                 <span className={`role-badge ${document.role}`}>{document.role}</span>
-                {document.mine && (
-                  <button type="button" className="button subtle danger small" onClick={() => setPendingDelete(document)} aria-label={`Delete ${document.title}`}>
-                    Delete
-                  </button>
-                )}
-              </div>
+              </Link>
+              {document.mine ? (
+                <button type="button" className="row-action" onClick={() => setPendingDelete(document)} aria-label={`Delete ${document.title}`} title="Delete">
+                  Delete
+                </button>
+              ) : (
+                <span className="row-action-spacer" aria-hidden="true" />
+              )}
             </li>
           ))}
         </ul>
