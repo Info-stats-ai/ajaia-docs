@@ -11,6 +11,7 @@ A small document editor for teams that share client work: write with real format
 
 | Area | What you can do |
 |---|---|
+| Home | A personal home screen: one-click **New document**, **Import** (or drag a file anywhere onto the page), **All / My documents / Shared with me** tabs, document cards with role and sharing at a glance, `/` to jump to search, and a proper confirm dialog before deleting. |
 | Documents | Create, rename (click the title), edit, delete (owner only). Autosaves about a second after you stop typing; the header always says *Saving… / Saved / Offline*. |
 | Formatting | Bold, italic, underline, Heading 1–3, normal text, bulleted and numbered lists, undo/redo. Standard shortcuts (⌘B, ⌘I, ⌘U, ⌘Z). |
 | Import | **Import file** on the home screen turns a `.txt`, `.md` or `.docx` (up to 4 MB) into a new document you own. Headings, lists, bold, italic, underline and links are kept. **Images and tables in Word files are not imported.** Anything else is rejected with a specific reason, and no half-made document is created. |
