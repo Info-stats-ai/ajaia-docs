@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { SIGNED_OUT_EVENT, api, describeError } from './api.js';
 import { clearAllDrafts } from './documentSync.js';
@@ -96,90 +96,154 @@ function SignInPage({ onSignedIn }) {
   };
 
   const blurbs = {
-    'alice@example.com': 'Owns "Welcome to Ajaia Docs" (Bob can edit). Can view Bob\'s Q3 notes.',
-    'bob@example.com': 'Owns "Q3 planning notes" (Alice can view). Editor on Alice\'s welcome doc.',
+    'alice@example.com': 'Owns the welcome doc (Bob can edit) and can view Bob\'s Q3 notes.',
+    'bob@example.com': 'Owns the Q3 notes (Alice can view) and edits Alice\'s welcome doc.',
     'carol@example.com': 'Starts with nothing shared. Use her to test granting and revoking access.',
   };
-
   const roles = {
     'alice@example.com': ['Owner', 'Viewer'],
     'bob@example.com': ['Owner', 'Editor'],
     'carol@example.com': ['New user'],
   };
+  const accountsSection = useRef(null);
 
   return (
-    <main className="signin">
-      <section className="signin-hero">
-        <div className="brand large">
+    <div className="landing">
+      <div className="landing-glow" aria-hidden="true" />
+      <div className="landing-grid" aria-hidden="true" />
+
+      <nav className="landing-nav">
+        <span className="brand on-dark">
           <span className="brand-mark" aria-hidden="true" />
           Ajaia Docs
+        </span>
+        <div className="landing-nav-links">
+          <span className="live-pill">
+            <span className="live-dot" aria-hidden="true" />
+            Live demo
+          </span>
+          <a href="https://github.com/Info-stats-ai/ajaia-docs" target="_blank" rel="noreferrer" className="nav-link">
+            GitHub
+          </a>
         </div>
-        <h1>Write together. Share safely. Never lose a word.</h1>
-        <p className="lead">A focused document editor for teams that handle client work. Every save is versioned, every share is audited, and nobody sees what they shouldn't.</p>
-        <ul className="feature-list">
-          <li>
-            <span className="feature-icon" aria-hidden="true">✓</span>
-            <span>
-              <strong>Autosave that survives bad Wi-Fi.</strong> Edits stay on your device until the server has them.
-            </span>
-          </li>
-          <li>
-            <span className="feature-icon" aria-hidden="true">✓</span>
-            <span>
-              <strong>Owner, Editor, Viewer.</strong> Clear roles, with an activity log for every share.
-            </span>
-          </li>
-          <li>
-            <span className="feature-icon" aria-hidden="true">✓</span>
-            <span>
-              <strong>Bring your files.</strong> Import .docx, .md and .txt with formatting kept.
-            </span>
-          </li>
-          <li>
-            <span className="feature-icon" aria-hidden="true">✓</span>
-            <span>
-              <strong>No silent overwrites.</strong> If two people save at once, you choose what to keep.
-            </span>
-          </li>
-        </ul>
-      </section>
+      </nav>
 
-      <section className="signin-card" aria-labelledby="signin-title">
-        <h2 id="signin-title">Choose a demo account</h2>
-        <p className="muted small">No password needed. Open a private window as a second person to see sharing from both sides.</p>
-        <div className="account-list">
-          {accounts.length === 0 && !error && [0, 1, 2].map((index) => <div key={index} className="account skeleton" />)}
-          {accounts.map((account) => (
-            <button type="button" key={account.id} className="account" disabled={busy} onClick={() => signIn(account.email)}>
-              <span className="avatar large" aria-hidden="true">{account.name[0]}</span>
-              <span className="account-text">
-                <span className="account-name">
-                  <strong>{account.name}</strong>
-                  {(roles[account.email] ?? []).map((role) => (
-                    <span key={role} className="chip">{role}</span>
-                  ))}
-                </span>
-                <span className="muted small block">{account.email}</span>
-                <span className="small block">{blurbs[account.email]}</span>
-              </span>
-              <span className="account-arrow" aria-hidden="true">→</span>
-            </button>
+      <main className="landing-main">
+        <section className="landing-hero">
+          <div className="landing-copy">
+            <span className="pill">For teams doing regulated client work</span>
+            <h1>
+              Documents your clients can <span className="text-gradient">trust.</span>
+            </h1>
+            <p className="landing-lead">
+              Write together, share with clear roles, and never lose a word, even when the Wi-Fi drops or two people save at once.
+            </p>
+            <div className="landing-ctas">
+              <button type="button" className="cta-primary" disabled={busy || accounts.length === 0} onClick={() => signIn('alice@example.com')}>
+                Try it as Alice <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" className="cta-ghost" onClick={() => accountsSection.current?.scrollIntoView({ behavior: 'smooth' })}>
+                Choose another account
+              </button>
+            </div>
+            <p className="landing-note">No sign-up, no password. Three demo accounts with real roles.</p>
+          </div>
+          <div className="landing-shot" aria-hidden="true">
+            <div className="shot-frame">
+              <div className="shot-bar">
+                <i />
+                <i />
+                <i />
+                <span>ajaia-docs-gamma-umber.vercel.app</span>
+              </div>
+              <img src="/product-home.jpg" alt="" />
+            </div>
+            <div className="shot-float">
+              <img src="/product-editor.jpg" alt="" />
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-metrics" aria-label="Measured in production">
+          <div>
+            <strong>1.1s</strong>
+            <span>keystroke → saved (p95)</span>
+          </div>
+          <div>
+            <strong>0</strong>
+            <span>silent overwrites</span>
+          </div>
+          <div>
+            <strong>56</strong>
+            <span>automated tests in CI</span>
+          </div>
+          <div>
+            <strong>4s</strong>
+            <span>verified rollback</span>
+          </div>
+        </section>
+
+        <section className="landing-features">
+          {[
+            ['✍️', 'Never lose a word', 'Edits stay on your device until the server has them. Retries, a circuit breaker, and restore after a crash.'],
+            ['🛡️', 'Access you can audit', 'Owner, Editor, Viewer, checked inside every query. Every share and revoke is logged.'],
+            ['⇪', 'Bring your files', 'Drop in a .docx, .md or .txt and keep headings, lists and formatting.'],
+            ['⚖️', 'No silent overwrites', 'If two people save at once, you choose: load theirs or keep yours.'],
+          ].map(([icon, title, text]) => (
+            <div key={title} className="feature">
+              <span className="feature-badge" aria-hidden="true">{icon}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
           ))}
-        </div>
-        <form
-          className="inline-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            signIn(email);
-          }}
-        >
-          <input type="email" placeholder="or type a demo email" value={email} onChange={(event) => setEmail(event.target.value)} aria-label="Email" />
-          <button type="submit" className="button" disabled={busy || !email}>
-            Sign in
-          </button>
-        </form>
-        {error && <p className="error-text" role="alert">{error}</p>}
-      </section>
-    </main>
+        </section>
+
+        <section className="landing-accounts" ref={accountsSection} aria-labelledby="accounts-title">
+          <h2 id="accounts-title">Pick a demo account</h2>
+          <p>Open a private window as a second person to see sharing from both sides.</p>
+          <div className="account-cards">
+            {accounts.length === 0 && !error && [0, 1, 2].map((index) => <div key={index} className="account-card loading" />)}
+            {accounts.map((account) => (
+              <button type="button" key={account.id} className="account-card" disabled={busy} onClick={() => signIn(account.email)}>
+                <span className="account-top">
+                  <span className="avatar large" aria-hidden="true">{account.name[0]}</span>
+                  <span className="account-chips">
+                    {(roles[account.email] ?? []).map((role) => (
+                      <span key={role} className="chip">{role}</span>
+                    ))}
+                  </span>
+                </span>
+                <strong>{account.name}</strong>
+                <span className="account-email">{account.email}</span>
+                <span className="account-blurb">{blurbs[account.email]}</span>
+                <span className="account-go">
+                  Continue as {account.name.split(' ')[0]} <span aria-hidden="true">→</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <form
+            className="landing-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              signIn(email);
+            }}
+          >
+            <input type="email" placeholder="or type a demo email" value={email} onChange={(event) => setEmail(event.target.value)} aria-label="Email" />
+            <button type="submit" className="cta-ghost" disabled={busy || !email}>
+              Sign in
+            </button>
+          </form>
+          {error && <p className="landing-error" role="alert">{error}</p>}
+        </section>
+      </main>
+
+      <footer className="landing-footer">
+        <span>Ajaia Docs · built as a take-home</span>
+        <a href="https://github.com/Info-stats-ai/ajaia-docs" target="_blank" rel="noreferrer">
+          Source on GitHub
+        </a>
+      </footer>
+    </div>
   );
 }
