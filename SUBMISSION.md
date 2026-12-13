@@ -3,7 +3,7 @@
 ## Links
 
 - **Live app:** https://ajaia-docs-gamma-umber.vercel.app  (health: https://ajaia-docs-gamma-umber.vercel.app/api/health)
-- **Walkthrough video (captioned, 3:23):** https://drive.google.com/file/d/1-ea6KZDKh4cN511NmD4S_izY0tCTwWXB/view
+- **Walkthrough video (3:06, product deck + live app):** https://drive.google.com/file/d/1-ea6KZDKh4cN511NmD4S_izY0tCTwWXB/view
 - **Drive folder:** https://drive.google.com/drive/folders/1HfkgGpAoCugVza1eLaYbAIfyojHVWM_E
 - **Source (public GitHub):** https://github.com/Info-stats-ai/ajaia-docs (also as `ajaia-docs-source.zip` in this folder)
 
@@ -27,7 +27,8 @@ Tip: use a normal window and a private window to be two people at once.
 | `AI_WORKFLOW.md` | AI workflow note: tools, where AI helped, what I changed or rejected, bugs caught, how I verified |
 | `RUNBOOK.md` | How it ships (deterministic release with auto-rollback), health signals, incident playbooks, rollback |
 | `VIDEO_SCRIPT.md` | Narration outline, if a voiced walkthrough is wanted later |
-| `ajaia-docs-walkthrough.mp4` | The captioned walkthrough video (also linked above) |
+| `ajaia-docs-walkthrough.mp4` | The walkthrough video: a 16-slide product story built around the live app (also linked above) |
+| `ajaia-docs-deck.pdf` | The same 16 slides as a PDF deck: problem, solution, product tour, proof metrics, architecture, scope and roadmap, how I worked |
 | `VIDEO_URL.txt` | Link to the walkthrough video |
 | `screenshots/` | Screens of the main flows |
 | `server/`, `api/`, `client/` | Source: Express API, Vercel function entry, React + TipTap UI |

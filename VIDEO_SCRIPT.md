@@ -1,6 +1,6 @@
 # Walkthrough video script (about 4½ minutes)
 
-The submitted video (`ajaia-docs-walkthrough.mp4`) is a captioned recording of the live app that follows this outline. Use this script to record a narrated version if needed.
+The submitted video (`ajaia-docs-walkthrough.mp4`, also `ajaia-docs-deck.pdf`) is a 16-slide product story: problem → solution → product tour on the live app → proof metrics → architecture → scope and roadmap → how I worked. Use this outline to talk over it.
 
 Have two windows ready: a normal one and a private one, both on the live URL. Speak naturally; the bullets are prompts, not lines to read.
 
