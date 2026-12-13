@@ -1,0 +1,45 @@
+name: Production monitor
+
+# Post-release drift watcher: runs the real user journey against production every 30 minutes
+# (sign in, create, saves, share, viewer can't write, stale write → 409, import, search
+# permissions, "no evidence", cleanup) and checks the latency budget. A failure opens one issue
+# (or comments on the open one), so a regression is noticed without anyone watching dashboards.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Probe production
+        id: probe
+        env:
+          PROBE_SAVES: '10'
+        run: node scripts/probe.js "${{ vars.PRODUCTION_URL || 'https://ajaia-docs-gamma-umber.vercel.app' }}" | tee probe.txt
+      - name: Open or update an incident issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const output = fs.existsSync('probe.txt') ? fs.readFileSync('probe.txt', 'utf8') : 'probe produced no output';
+            const title = 'Production probe failing';
+            const body = `The scheduled production probe failed at ${new Date().toISOString()}.\n\nRunbook: RUNBOOK.md\n\n\`\`\`\n${output.slice(-6000)}\n\`\`\``;
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'incident' });
+            const existing = open.find((issue) => issue.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title, body, labels: ['incident'] });
+            }
